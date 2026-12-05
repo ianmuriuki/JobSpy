@@ -13,7 +13,7 @@
 
 **JobSpy** is a job scraping library that aggregates jobs from popular job boards with one tool:
 
-- Scrapes job postings from **LinkedIn**, **Indeed**, **ZipRecruiter**, **Glassdoor**, **SEEK** (with **JobStreet** & **Jobsdb**), **Naukri**, **HelloWork**, **Bayt** & **BDJobs** concurrently
+- Scrapes job postings from **LinkedIn**, **Indeed**, **ZipRecruiter**, **Glassdoor**, **SEEK** (with **JobStreet** & **Jobsdb**), **Naukri**, **HelloWork**, **Bayt**, **BDJobs**, **BrighterMonday**, **Fuzu** & **MyJobMag** concurrently
 - Aggregates the job postings in a dataframe
 - Proxy support to bypass blocking
 
@@ -35,7 +35,12 @@ _Python version >= [3.10](https://www.python.org/downloads/release/python-3100/)
 from jobspy import scrape_jobs
 
 jobs = scrape_jobs(
-    site_name=["linkedin", "indeed", "zip_recruiter", "glassdoor"],  # also "seek", "naukri", "hellowork", "bayt", "bdjobs"
+    site_name=[
+        "linkedin",
+        "indeed",
+        "zip_recruiter",
+        "glassdoor",
+    ],  # also "seek", "naukri", "hellowork", "bayt", "bdjobs"
     search_term="software engineer",
     location="San Francisco, CA",
     results_wanted=20,
@@ -72,7 +77,24 @@ uv tool install python-jobspy
 jobspy "software engineer" --site indeed,linkedin --location Chicago -n 20
 jobspy nurse --site indeed,linkedin --hours-old 24 -o jobs.jsonl
 jobspy "data analyst" --remote --fields title,company,job_url
+uv run --no-project --with-editable . python -m jobspy '"IT support" OR helpdesk OR "data entry"' --site brighter_monday,fuzu,myjobmag --location Kenya --hours-old 72
 ```
+
+Kenyan boards are searched from their public listing pages. The scrapers honor each site's `robots.txt`; MyJobMag search URLs and BrighterMonday's blocked query/API paths are not used. MyJobMag job details are read to obtain posting dates and experience requirements.
+
+## Local web dashboard
+
+For a local page to run Kenya-wide searches and browse saved CSV results, start the dashboard from this checkout:
+
+```sh
+uv run --no-project --with-editable . python jobspy_web.py
+```
+
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The dashboard searches BrighterMonday, Fuzu, MyJobMag and LinkedIn by default, with optional Google Jobs; it needs no API key or paid service. Search presets cover IT and support, field/data work, administration/customer service, retail/operations, logistics/delivery, freelance/remote and entry-level roles. It also offers category, location, publication period, work arrangement, employment type, match, saved-job and application-status filters. Job descriptions are matched against the candidate profile, and listings can be saved and tracked through application statuses.
+
+Searches request vacancies from the last 72 hours. A timezone-aware `JobPosting.datePosted` from the listing/application page is preferred; when unavailable, a recent date displayed by the board is used and marked as a board date. Listings with no verifiable recent publication date are stored as unverified and hidden from fresh results; explicitly stale dates and expired deadlines are excluded. Results are deduplicated and tracked in the local `jobspy.sqlite3` database, with search CSVs kept under `job_searches/`. Sources can block or rate-limit requests; those warnings are shown while other responding sources continue. The server listens only on your own computer; stop it with Ctrl+C.
+
+If port 8765 is already in use, set `JOBSPY_WEB_PORT` (for example, `JOBSPY_WEB_PORT=8766 uv run --no-project --with-editable . python jobspy_web.py`) and open that port instead.
 
 ## MCP server
 
@@ -250,8 +272,10 @@ BDJobs searches Bangladesh. `location` takes a division or district, e.g. `"Dhak
 **A:** Failures and ignored options are logged as they happen, and the result's `attrs` carry the same messages so your code can read them:
 
 ```py
-jobs.attrs["errors"]    # {"linkedin": "response status code 429 (blocked: use a proxy)"}
-jobs.attrs["warnings"]  # {"bdjobs": ["job_type internship isn't supported, ignoring it"]}
+jobs.attrs["errors"]  # {"linkedin": "response status code 429 (blocked: use a proxy)"}
+jobs.attrs[
+    "warnings"
+]  # {"bdjobs": ["job_type internship isn't supported, ignoring it"]}
 ```
 
 ---
@@ -265,7 +289,9 @@ jobs.attrs["warnings"]  # {"bdjobs": ["job_type internship isn't supported, igno
 Example of a good Indeed query
 
 ```py
-search_term='"engineering intern" software summer (java OR python OR c++) 2025 -tax -marketing'
+search_term = (
+    '"engineering intern" software summer (java OR python OR c++) 2025 -tax -marketing'
+)
 ```
 
 This searches the description/title and must include software, summer, 2025, one of the languages, engineering intern exactly, no tax, no marketing.
@@ -273,7 +299,7 @@ This searches the description/title and must include software, summer, 2025, one
 ---
 
 **Q: No results when using "google"?**  
-**A:** Google Jobs is currently unavailable.
+**A:** Google's job results may return no data; the dashboard treats Google Jobs as an optional source and continues to use the other selected sources.
 
 ---
 

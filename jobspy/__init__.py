@@ -12,6 +12,8 @@ from pydantic import ValidationError
 
 from jobspy.bayt import Bayt
 from jobspy.bdjobs import BDJobs
+from jobspy.brightermonday import BrighterMonday
+from jobspy.fuzu import Fuzu
 from jobspy.glassdoor import Glassdoor
 from jobspy.google import Google
 from jobspy.hellowork import HelloWork
@@ -26,6 +28,7 @@ from jobspy.model import (
     ScraperInput,
     Site,
 )
+from jobspy.myjobmag import MyJobMag
 from jobspy.naukri import Naukri
 from jobspy.seek import Seek
 from jobspy.util import (
@@ -46,6 +49,9 @@ SCRAPER_MAPPING: dict[Site, type[Scraper]] = {
     Site.BDJOBS: BDJobs,
     Site.HELLOWORK: HelloWork,
     Site.SEEK: Seek,
+    Site.BRIGHTER_MONDAY: BrighterMonday,
+    Site.FUZU: Fuzu,
+    Site.MYJOBMAG: MyJobMag,
 }
 
 column_types = {

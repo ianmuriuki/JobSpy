@@ -8,3 +8,5 @@
 *.pyc
 .env
 dist
+/job_searches/*.csv
+/jobspy.sqlite3*
